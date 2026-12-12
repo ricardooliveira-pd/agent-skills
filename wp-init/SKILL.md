@@ -1,9 +1,9 @@
 ---
 name: wp-init
-description: Initializes a WordPress/Elementor project in Claude Code. Creates CLAUDE.md with project context, .mcp.json with Basic Auth credentials, and documents WP Application Password. Run at the start of any new WP client project.
+description: Initializes a WordPress/Elementor project in Claude Code. Creates CLAUDE.md with project context, .mcp.json using OAuth (Application Password only as a fallback when the site does not support OAuth). Never copies passwords into CLAUDE.md. Run at the start of any new WP client project.
 metadata:
   author: Ricardo
-  version: "1.0.0"
+  version: "1.1.0"
   domain: wordpress
   triggers: wp-init, new WordPress project, init WP, setup WordPress MCP
   role: setup
@@ -13,7 +13,7 @@ metadata:
 
 # WP Init
 
-Sets up a WordPress/Elementor project with MCP connection, credentials, and CLAUDE.md documentation — mirroring the Cosmetique setup pattern.
+Sets up a WordPress/Elementor project with MCP connection and CLAUDE.md documentation. OAuth is the default.
 
 ## Steps
 
@@ -22,7 +22,8 @@ When run, execute in this exact order:
 ### 1. Explore codebase
 - Check current directory for existing `CLAUDE.md`, `.mcp.json`, and any project files
 - Identify the project name (from folder name or ask the user)
-- Ask for: WP site URL, WP admin username, and Application Password (if not already provided)
+- Ask for the WP site URL
+- Check OAuth support: `curl -s https://SITE/.well-known/oauth-protected-resource`. A JSON answer with `authorization_servers` means OAuth is supported; use its `resource` value as the MCP URL
 
 ### 2. Create or update CLAUDE.md
 Create `CLAUDE.md` in the project root with:
@@ -30,17 +31,15 @@ Create `CLAUDE.md` in the project root with:
 ```markdown
 # CLAUDE.md — [Project Name]
 
-## WordPress Credentials
+## WordPress
 
 - **Site URL:** https://example.com
-- **Admin user:** admin_username
-- **Application Password:** xxxx xxxx xxxx xxxx xxxx xxxx
 - **REST API base:** https://example.com/wp-json/wp/v2
+- **Auth:** OAuth (authorize in `/mcp`) or Application Password stored only in `.mcp.json`
 
 ## MCP Servers
 
-- `elementor-mcp` — Elementor widget editing via MCP
-- `wordpress` — WordPress REST API via MCP
+- [server names from `.mcp.json`]
 
 > MCP configured in `.mcp.json`. Restart Claude Code after any MCP config change.
 
@@ -50,7 +49,24 @@ Create `CLAUDE.md` in the project root with:
 ```
 
 ### 3. Create .mcp.json
-Create `.mcp.json` at the project root with Basic Auth:
+
+**Default (OAuth).** No username or password in the file:
+
+```json
+{
+  "mcpServers": {
+    "emcp-tools": {
+      "type": "http",
+      "url": "https://example.com/wp-json/mcp/emcp-tools-server"
+    }
+  }
+}
+```
+
+The user approves the server when Claude Code asks, then authorizes it in `/mcp`.
+
+**Fallback (only if the site has no OAuth support).**
+Write the file with placeholders and ask the user to fill in username and Application Password directly in `.mcp.json` (WP Admin → Users → Profile → Application Passwords). Do not ask for the password in chat.
 
 ```json
 {
@@ -77,8 +93,6 @@ Create `.mcp.json` at the project root with Basic Auth:
 }
 ```
 
-Replace placeholders with actual values provided by the user.
-
 ### 4. Confirm and prompt restart
 After creating both files:
 1. Show a summary of what was created
@@ -87,7 +101,6 @@ After creating both files:
 
 ## Constraints
 
-- NEVER store credentials anywhere other than `CLAUDE.md` and `.mcp.json` in the project root
-- NEVER commit `.mcp.json` to git — remind the user to add it to `.gitignore`
-- Always use Basic Auth (Application Password), not OAuth, unless the user explicitly requests OAuth
-- If Application Password is not yet created, guide the user: WP Admin → Users → Profile → Application Passwords
+- Prefer OAuth; use Application Password only when the site does not support it
+- NEVER copy passwords into `CLAUDE.md`, guides or scripts; `.mcp.json` is the only allowed place
+- NEVER commit `.mcp.json` with credentials to git — remind the user to add it to `.gitignore`
