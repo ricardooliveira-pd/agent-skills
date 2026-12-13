@@ -4,16 +4,20 @@ description: >
   Orquestradora de todo o trabalho de product design do Ricardo — não se limita a
   WordPress. Combina as skills de design já instaladas (impeccable, ui-ux-pro-max,
   frontend-design, the-maya-design, design-critique, nmb-product-designer,
-  wordpress-elementor, research-stack, suggest-skills) na ordem certa para a tarefa,
+  wordpress-elementor, research-stack, suggest-skills, anatomy) na ordem certa para a tarefa,
   e cruza isso com o vault Obsidian-ProductDesigner (Expertise, Patterns, Ferramentas,
   Inspiration). Ativa quando o Ricardo pede uma direção/estilo visual, quer avaliar ou
   redesenhar uma interface, menciona "board de inspiração", "referência de estilo",
+  pede para ver/copiar/replicar uma referência ou efeito de OUTRO SITE (URL), pede para
+  clonar um site para salvar como referência, ou aponta um site já salvo em
+  /Volumes/SSD-Work/Ferramentas/VibeCoding/References/Websites/ (a seção "Referência
+  de outro site" ativa a metodologia da `clone-website`),
   quer combinar/coordenar mais de uma skill de design na mesma tarefa, ou tem qualquer
   pedido de product design que não seja especificamente WordPress/Elementor (esse
   fluxo continua com `wordpress-elementor`, que esta orquestradora também sabe acionar
   quando o projeto for WP) nem exclusivamente NMB (que tem `nmb-product-designer`).
 metadata:
-  version: "0.1.0"
+  version: "0.3.0"
   author: "Ricardo Oliveira"
 ---
 
@@ -65,6 +69,8 @@ Usar `Read`/`Bash`/`Grep` diretamente — **não usar** `mcp__obsidian__*` (trav
 | Projeto é WordPress/Elementor | `wordpress-elementor` | Fluxo MCP dedicado (Elementor, WP REST API) |
 | Precisa de pesquisa profunda, benchmark externo ou nova base de conhecimento | `research-stack` | Já orquestra Claude + NotebookLM + Obsidian — ver heurística abaixo |
 | Animação ou vídeo é o foco principal (web, motion graphics, vídeo IA, câmera) | `motion-director` | Decide Higgsfield × código (roteador Jev), monta o brief de câmera/easing, abre o guia Direção de Movimento e delega para `animate` / `svg-animation` / `gsap-web` / `remotion-best-practices` / `lottie-animation` |
+| Ver, copiar ou replicar a referência/efeito de outro site (URL), ou consultar um site já salvo em `References/Websites/` | `clone-website` (só a metodologia) + seção "Referência de outro site" abaixo | Observar o site real, medir valores em vez de adivinhar e comparar com o resultado — ver a seção para o fluxo completo |
+| Figura isométrica interativa que explica uma ideia técnica como objeto físico (SVG, ilustração de docs/blog/landing, explainer, pôster A4 em PDF) — **só quando conveniente**, ver nota abaixo | `anatomy` | Gera figuras isométricas detalhadas (SVG + HTML, opcional WebGL) com card, título e readout ao vivo; vem com exemplos e verificação por Chrome headless |
 | Figma é o meio de entrada ou saída | `figma-implement-design` / `figma-generate-design` / `figma-generate-library` | Especialistas em Figma — escolher pelo sentido do fluxo (Figma→código ou código/descrição→Figma) |
 | Uma skill de design não está nesta tabela | `suggest-skills` | Escaneia `~/.claude/skills/` e sugere — usar o resultado pra propor uma linha nova aqui (ver "Mantendo o roteamento atualizado") |
 
@@ -76,6 +82,9 @@ O valor desta skill está em encadear, não só escolher uma. Padrões comuns:
 - **Revisar algo que já existe:** `the-maya-design` (score atual) → `design-critique` (findings detalhados por severidade) → `impeccable` (aplicar os fixes).
 - **"Quero um estilo tipo X":** primeiro checar o board de Inspiration (seção abaixo) — se achar referência salva, ela é a âncora concreta, não uma reinterpretação genérica do termo. Só cair em `ui-ux-pro-max` para sugerir estilo do zero se o board não tiver nada.
 - **Aplicar em WordPress/Elementor:** depois que `ui-ux-pro-max` define os tokens (MASTER.md), passar a bola pra `wordpress-elementor` para mapear em Global Classes/variáveis do Elementor — esta skill não faz esse mapeamento diretamente.
+
+- **Ilustração/explainer isométrico dentro de uma página (docs, blog, landing, case):** a direção visual do resto da página vem de `frontend-design`/`ui-ux-pro-max` como de costume; a figura em si é entregue pela `anatomy`, que segue as cores/tema do projeto. Antes de ativar, anunciar e confirmar que é isso que o Ricardo quer — `anatomy` só vale para figuras isométricas de "objeto-máquina" (ela diz explicitamente que não é para diagrama de caixas e setas). Rodar `references/` da skill sob demanda, não ler tudo.
+- **Segurança da `anatomy`:** o `publish.mjs` dela (envio para galeria comunitária no GitHub) **nunca** rodar sem o Ricardo pedir; `drive.mjs` executa JS na página — apontar só para páginas locais/confiáveis. Auditada em 2026-12-11 (commit `1482e84`, sem dependências npm, sem chamadas externas).
 
 ### Como reagir a pedidos de estilo
 
@@ -117,6 +126,72 @@ Fonte (URL/print/Figma), projeto associado e paleta de cor ficam como texto livr
 - **Ao interpretar um pedido de estilo** ("quero algo tipo X"): se `X` bater com uma entrada do board, usar essa entrada como definição operacional de `X` — não redefinir o termo a partir de conhecimento geral. Se não bater com nada, tratar como pedido genérico e rotear para `ui-ux-pro-max`.
 - **Ao final de um trabalho de design** com direção visual nova (não uma correção pontual): perguntar se vale salvar como entrada nova no board. Não salvar sem perguntar, e não duplicar uma entrada que já cobre o mesmo estilo — atualizar a existente.
 
+## Referência de outro site
+
+**Sempre que o Ricardo pedir para ver, copiar ou replicar a referência de outro site, ativar `clone-website` (via Skill) antes de agir.** Isso vale para qualquer um dos três casos abaixo. Anunciar a ativação (princípio de transparência).
+
+**Pasta de referências salvas:** `/Volumes/SSD-Work/Ferramentas/VibeCoding/References/Websites/<slug>/` — um site por pasta. Índice geral em `References/Websites/README.md` (uma linha por site; criar se não existir).
+
+### O que usar da `clone-website` — e o que NÃO usar
+
+A `clone-website` instalada tem duas partes. **Usar** a metodologia: observar o site real em desktop e mobile, exercitar cada estado (scroll, hover, clique, menus), **medir valores computados em vez de adivinhar**, e comparar a versão local com o original no mesmo viewport e estado. **Não usar** a fase de geração de código: ela produz Next.js 16 + Tailwind + shadcn, que não é a stack do Ricardo. Qualquer protótipo sai em HTML/CSS/JS inline, e só depois de aprovado vai para outra stack. Se o Firecrawl MCP não estiver autenticado, observar pelo Chrome DevTools MCP.
+
+### Caso A — "veja como o site X faz" (URL nova, sem salvar)
+
+1. Consultar o board `Inspiration/` (seção abaixo) — talvez o site já esteja lá.
+2. Observar com `clone-website` + Chrome DevTools MCP: ler os valores reais do efeito (CSS computado, duração, easing, gatilho), não inferir de um único print. Para tokens e motion do site todo, rodar o `designlang` (ver comandos abaixo).
+3. Antes de implementar um efeito, **confirmar o tipo de animação** com o Ricardo (skill `animate` / `gsap-web`). Não substituir um estilo por outro.
+4. Prototipar em HTML local, validar isolado, e só depois propor aplicar em template compartilhado ou no Elementor.
+5. Ao final, perguntar se vale salvar o site como referência (Caso C).
+
+### Caso B — "vá no site X que já está salvo"
+
+**Não buscar o site de novo na internet.** Ler nesta ordem, parando quando tiver o que precisa:
+
+1. `References/Websites/<slug>/REFERENCE.md` — o guia da pasta (o que é, onde está cada coisa, como abrir, o que cada JS faz, limitações). **Se não existir, gerar antes de continuar** (modelo no Caso C).
+2. `extract/<nome>-DESIGN.md` e `extract/<nome>-motion-tokens.json` — tokens e motion já medidos.
+3. `mirror/` — o código real (HTML, `assets/site.css`, `assets/*.js`). Para ver rodando: `python3 -I -m http.server <porta> -d <pasta>/mirror --bind 127.0.0.1`, e abrir com `open`.
+4. `extract/screenshots/` — referência visual.
+
+### Caso C — "clone este site e salve como referência"
+
+1. Criar `<slug>/` (slug = domínio sem pontos, ex: `tyshahello-win`) e **sempre rodar o download em pasta nova e vazia**, com scripts fora dela.
+2. **Extração de design** (sempre): `npx -y designlang@13.4.1 <url> --full --motion-runtime --dark --system-chrome --no-history -o <slug>/extract -n <nome>`. Rodar a partir de outro diretório. Ele grava `.claude/skills/`, `.cursor/rules/`, `agents.md` e `CLAUDE.md.fragment` dentro de `extract/`: **não abrir o Claude Code a partir dessa pasta**.
+3. **Espelho** (`mirror/`), só se o site for estático (HTML + JS de animação, sem SPA). Sem `wget` na máquina: usar um script Python simples (fora da pasta de destino) que siga links, `src`, `srcset` e `url()` do mesmo domínio. Depois conferir que toda referência local existe e que o servidor não devolve 404. Site SPA ou com muito JS dinâmico: o espelho não funciona — usar só `extract/` + screenshots e dizer isso ao Ricardo.
+4. **Escrever `REFERENCE.md`** na raiz da pasta (modelo abaixo). É isso que permite ao Caso B funcionar sem reanalisar nada.
+5. Adicionar uma linha ao `References/Websites/README.md`.
+6. Reportar o que ficou de fora (widgets de terceiros, chamadas externas, fontes que não vieram) — não prometer cópia perfeita sem ter rolado e clicado na versão local.
+
+**Modelo do `REFERENCE.md`** (curto, no máximo ~40 linhas):
+
+```markdown
+# <Nome> — <url>
+Salvo em: YYYY-MM-DD · Tipo: espelho estático | só extração
+Por que está aqui: <o que vale estudar — ex: wordmark em máscara SVG, reveal por scroll>
+
+## Como abrir
+python3 -I -m http.server <porta> -d mirror --bind 127.0.0.1  →  http://127.0.0.1:<porta>/
+
+## Onde está cada coisa
+- mirror/index.html — <seções, em ordem>
+- mirror/assets/site.css — <o que tem de relevante>
+- mirror/assets/*.js — <um por linha: o que cada um faz>
+- extract/<nome>-DESIGN.md — tokens (cores, tipografia, espaçamento)
+- extract/<nome>-motion-tokens.json — durações, easings, stagger
+- extract/screenshots/ — referência visual
+
+## Efeitos/técnicas que valem reaproveitar
+- <efeito> — <onde está no código> — <valor medido: duração, easing, gatilho>
+
+## Limitações conhecidas
+- <o que não veio / depende de serviço externo / não verificado>
+
+## Uso
+Cópia local para estudo. Reaproveitar a técnica e o comportamento, não os textos, imagens ou código em projeto de cliente.
+```
+
+**Aviso de uso (sempre):** copiar técnica, layout e comportamento de uma referência é prática normal; logo, imagens, texto e código do original não entram em projeto de cliente.
+
 ## Quando vale escalar para NotebookLM (via `research-stack`)
 
 O vault e as skills de design já carregam bastante conhecimento curado — não é todo pedido que justifica pesquisa externa. Escalar para `research-stack` (que orquestra Claude + NotebookLM + Obsidian) quando:
@@ -143,6 +218,8 @@ Seguir as regras já estabelecidas em `_meta/CLAUDE.md` do vault (não duplicar 
 - **Não presumir a stack.** Se não estiver claro pelo diretório/projeto se é WordPress, React/Next.js ou HTML estático, perguntar antes de rotear.
 - **Não redefinir um termo de estilo que já existe no board.** Ver "Usando o board".
 - **Não pular a consulta ao vault** mesmo em pedidos que parecem simples — o custo é baixo (find/grep, no máx. 3 notas) e evita repetir uma decisão já validada.
+- **Pedido de referência de outro site: ativar `clone-website` antes de agir, mas nunca usar a fase de geração Next.js/Tailwind dela.** Protótipo sai em HTML inline. Ver "Referência de outro site".
+- **Site já salvo em `References/Websites/`: ler o `REFERENCE.md` da pasta primeiro e não rebuscar o site na internet.** Se a pasta não tiver `REFERENCE.md`, gerar antes de seguir.
 - **Não usar `mcp__obsidian__*`** para ler/escrever no vault — trava esperando a REST API do Obsidian. Usar `Read`/`Write`/`Edit`/`Bash`/`Grep` direto no filesystem.
 - **Não inventar uma linha na tabela de roteamento sem confirmar que a skill existe** — checar `~/.claude/skills/` (ou usar `suggest-skills`) antes de recomendar uma skill de design ao Ricardo.
 - **Não duplicar o catálogo de estilos/paletas/tipos de produto da `ui-ux-pro-max` dentro desta skill.** Ela é a fonte de verdade pra isso e é mantida separadamente — uma cópia aqui fica desatualizada. Rotear pra lá, não reimplementar.

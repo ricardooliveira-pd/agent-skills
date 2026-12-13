@@ -15,6 +15,8 @@ ROUTES = {
     "gsap_css_web": "Animacao dentro de pagina web: entrada de texto, scroll, hover, transicoes de interface",
     "svg": "Animacao vetorial de logo ou icone: tracado se desenhando, morph, caminho",
     "lottie": "Animacao vetorial vinda do After Effects para web ou app",
+    "hairline": "Ilustracao interativa de linha isometrica monocromatica que reage ao cursor: empty state, figura de hero ou de secao de feature, icone ou logo SVG virando objeto 3D de linha (pagina web, nao video)",
+    "html_playwright": "Video de motion graphics em codigo HTML sem React: demo de produto/UI, showreel, explainer, tipografia cinetica no ritmo da musica, vitrine 3D de landing page, gravado em MP4",
     "hybrid": "Clipes gerados por IA compostos em codigo com titulos, legendas ou grafismos de marca por cima",
 }
 HF_NEEDS = {

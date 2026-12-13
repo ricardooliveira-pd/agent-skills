@@ -30,23 +30,25 @@ If a technically correct solution fails the standardization test, propose an alt
 
 ## Terminology
 
-- **AE** — Atomic Elementor: widgets do editor atômico v4 (prefixo `e-`, integração nativa com global classes, estilo via classes Tailwind-like)
-- **EP** — Elementor Pro classic: widgets legados com painel de controles próprio; necessários para funcionalidades sem equivalente AE
+- **AE** — Atomic Elementor: widgets do editor atômico v4 (prefixo `e-`, integração nativa com global classes, estilo via classes Tailwind-like). **Abandonado por Ricardo: NÃO usar a menos que ele peça explicitamente.**
+- **EP** — Elementor Pro classic: widgets e containers clássicos com painel de controles próprio. **É o padrão para tudo.**
 
 ---
 
 ## AE vs EP — Widget Selection
 
-**Regra geral:** preferir AE. Usar EP apenas quando o widget não tem equivalente AE ou requer customização além do que classes suportam.
+**Regra geral:** usar SEMPRE widgets e containers clássicos (EP). **Nunca usar widgets atômicos (`e-heading`, `e-paragraph`, `e-image`, `e-button`, `e-svg`, `e-div-block`, `e-flexbox` etc.) a menos que Ricardo peça explicitamente** — eles atrapalham a criação/edição no editor. Isso vale também para sites com o Atomic Editor ligado, para reaproveitar layouts existentes e para templates salvos: se o equivalente clássico existe, usar o clássico. Se não houver equivalente clássico para algo, avisar e perguntar antes de recorrer a um widget atômico.
 
-| Função | AE (preferir) | EP (fallback) | Nota |
+A coluna AE abaixo é só referência de mapeamento (para reconhecer widgets atômicos em páginas existentes e saber o que usar no lugar) — não é opção de escolha.
+
+| Função | AE (só sob pedido) | EP (usar) | Nota |
 |---|---|---|---|
-| Título | `e-heading` | `heading` | AE integra global classes direto |
-| Texto | `e-paragraph` | `text-editor` | EP se precisar de editor rico (HTML, listas) |
-| Imagem | `e-image` | `image` | AE |
-| Botão | `e-button` | `button` | AE — `btn-primary` etc. via classes |
-| SVG / ícone standalone | `e-svg` | — | AE com classe `icon-outline` + cor |
-| Container de bloco | `e-div-block` | container | AE para componentes internos |
+| Título | `e-heading` | `heading` | — |
+| Texto | `e-paragraph` | `text-editor` | Editor rico (HTML, listas) |
+| Imagem | `e-image` | `image` | — |
+| Botão | `e-button` | `button` | — |
+| SVG / ícone standalone | `e-svg` | `icon` | Usar `icon`, não `image`. Conforme o conteúdo, outro widget pode servir melhor (ex.: `icon-list` para lista de ícones, `icon-box` para ícone + título + texto) |
+| Container de bloco | `e-div-block` | container | — |
 | Número animado | — | `counter` | Sem equivalente AE |
 | Ícone + título + texto | — | `icon-box` | Sem equivalente AE direto |
 | Accordion / Tabs | — | `accordion`, `tabs` | Sem equivalente AE |
@@ -56,11 +58,13 @@ If a technically correct solution fails the standardization test, propose an alt
 | Menu de navegação | — | `nav-menu` | Apenas EP (header global) |
 | Lista com ícones | — | `icon-list` | Manter EP enquanto AE não tem equivalente |
 
-**Regra de escalada:** se um componente AE exigir customização que classes não cobrem (hover complexo, JS, controles de layout avançados), migrar para EP — nunca hackear AE além do que classes suportam.
+**Regra de escalada (só se Ricardo pediu AE):** se um componente AE exigir customização que classes não cobrem (hover complexo, JS, controles de layout avançados), migrar para EP — nunca hackear AE além do que classes suportam.
 
 ---
 
-## AE — Classe System (Tailwind-like)
+## AE — Classe System (Tailwind-like) — só sob pedido
+
+> Referência para quando Ricardo pedir explicitamente editor atômico. Por padrão, ignorar esta seção.
 
 O editor atômico trabalha com classes utilitárias — similar ao Tailwind. Cada classe tem uma responsabilidade:
 
@@ -83,7 +87,7 @@ classes: ["icon-outline", "dtb-icon-{cor}", "e-{id}-{hash}"]
 
 ---
 
-## Research Backlog — AE
+## Research Backlog — AE (só sob pedido)
 
 Tópicos a investigar para evoluir a biblioteca de componentes AE:
 
@@ -110,6 +114,17 @@ Antes de aplicar padding, margin ou tamanho de fonte, confirmar se é global ou 
 
 ### Tipografia em widgets legados — `typography_typography: "custom"` obrigatório
 Widgets legados (icon-list, button, text-editor, heading, icon-box, testimonial, accordion) ignoram `typography_font_family` sem `"typography_typography": "custom"` no mesmo update. Sempre incluir os dois juntos.
+
+### Container novo: padding vem com 10px — zerar explicitamente
+O `add-container` (flex) nasce com padding padrão de 10px em todos os lados, e um container sem `padding` salvo herda esse 10px mesmo que `get-element-settings` não mostre nada. O padding do container fica em **Avançado > Layout** (não na aba Layout do conteúdo).
+
+**Quando zerar (regra de decisão, valida em toda criação e toda revisão de página):**
+- **Zerar (0 nos quatro lados):** container que só organiza os filhos e não tem fundo, borda nem sombra próprios. Exemplos: a linha de duas colunas dentro da seção, cada coluna dessa linha, o wrapper de grid, a linha de botões, a coluna do texto ao lado de uma imagem. Quem dá o respiro é a seção de fora e o `flex_gap`.
+- **Manter padding:** container que tem fundo, borda, sombra ou raio próprio (seção, card, faixa de CTA, chip, célula de estatística). Esse padding é o respiro interno da caixa e segue o padrão do site (seção 96/80/48, card 28/20).
+- **Na revisão de uma página existente:** listar todos os containers (`find-element` com `element_type: container`), separar os que não têm fundo/borda/sombra e ler `get-element-settings` de cada um. Os que não têm `padding` salvo, ou têm padding diferente de 0, entram na lista para zerar. Apresentar a lista antes de aplicar.
+- Referência validada: na 8791 (Fit Session), o Ricardo zerou à mão a linha `f1a0002` e as duas colunas `f1a0003` e `f1a0008` do hero, e manteve o padding do card do formulário `f1a0009` (2026-11-04).
+
+Quando o container for só estrutural e o padding tiver que ser 0, mandar `padding` com 0 nos quatro lados já no mesmo passo da criação (`{"unit":"px","top":"0","right":"0","bottom":"0","left":"0","isLinked":true}`) e conferir com `get-element-settings`. Se faltar, aparece como desalinhamento de 10px entre colunas. Se for ajustar à mão, o caminho é Avançado > Layout > Padding. (Feedback do Ricardo, LP Black Friday TribeMD Assist, 2026-10-30.)
 
 ### `update-page-settings` — NUNCA usar
 Sobrescreve todo o `_elementor_page_settings` incluindo CSS personalizado do usuário. Cada operação MCP já persiste automaticamente — não é preciso "salvar".
@@ -370,9 +385,11 @@ Both must be defined in the same `update-widget` call.
 
 ---
 
-## Atomic Editor v4 — System-First Workflow
+## Atomic Editor v4 — System-First Workflow (only when Ricardo explicitly asks for atomic)
 
-When working on a site with Elementor v4 (atomic editor) enabled:
+Do NOT use atomic widgets by default (see AE vs EP). This section applies only if Ricardo explicitly requests the atomic editor. Even on a site with Elementor v4 enabled, build with classic widgets unless told otherwise.
+
+When the atomic editor is explicitly requested:
 
 **Hierarchy:**
 ```

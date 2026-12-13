@@ -90,6 +90,8 @@ Open Site Settings in Elementor editor and configure:
 
 ## Step 4: Global Classes (Atomic Editor v4 only — REQUIRES the Atomic Editor toggle to be ON)
 
+> **Só sob pedido explícito de Ricardo.** Ele abandonou o editor atômico; por padrão, pular este passo e usar o caminho clássico (`_css_classes` + CSS no custom CSS do widget / snippet do site).
+
 After tokens are set, create reusable classes via REST API before building any page.
 
 **⚠️ Hard dependency confirmed on Elementor 4.1.5 (2026-07):** the moment the Atomic Editor is disabled in the site (Ricardo may turn it off deliberately — see note below), `/wp-json/elementor/v1/global-classes` returns `404 rest_no_route` on **every** method, including GET. There is no MCP tool that creates or edits Class Manager entries — `list-global-classes` is read-only and just resolves `g-` IDs already on elements. Classes created before the toggle was switched off keep working (frozen, still resolve via `list-global-classes`), but you cannot add or modify any. If you hit this 404, stop trying REST/MCP routes for global classes and fall back to the classic-Elementor pattern instead: a **WP Code / kit custom-CSS snippet** defining `.btn-primary { background: var(--e-global-color-primary); ... }` style rules (same approach documented for DTB in its DESIGN.md §8), applied to widgets via the **Advanced → CSS Classes** field — never via `add-custom-css` on the kit itself (destroys `custom_colors`/`custom_typography`, see Known Limitations table in the main SKILL.md).
